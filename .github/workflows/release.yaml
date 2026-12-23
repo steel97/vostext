@@ -5,9 +5,9 @@ on:
     inputs:
       tag:
         description: 'Tag name (without "v" prefix, ex. 1.0.0)'
-        default: '1.0.0'
+        default: "1.0.0"
       draft:
-        description: 'Should new release be a draft?'
+        description: "Should new release be a draft?"
         type: boolean
         required: true
         default: true
@@ -25,14 +25,14 @@ jobs:
     steps:
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.x
+          node-version: 26.x
       - name: Install dependencies
         run: npm install --global web-ext
       # chrome
       - uses: actions/download-artifact@v6
         with:
           name: vostext-chrome.unsigned
-          path: './vostext-chrome.unsigned'
+          path: "./vostext-chrome.unsigned"
       - run: |
           rm -rf 'vostext-chrome.unsigned.zip'
           zip -j -r 'vostext-chrome.unsigned.zip' './vostext-chrome.unsigned'
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: vostext-firefox.unsigned
-          path: './vostext-firefox.unsigned'
+          path: "./vostext-firefox.unsigned"
       - run: |
           cd ./vostext-firefox.unsigned
           web-ext sign --channel=unlisted --api-key=${{ secrets.FIREFOX_API_KEY }} --api-secret=${{ secrets.FIREFOX_API_SECRET }}
@@ -48,12 +48,12 @@ jobs:
       # upload release
       - uses: ncipollo/release-action@v1
         with:
-          commit: 'main'
-          tag: 'v${{ inputs.tag }}'
+          commit: "main"
+          tag: "v${{ inputs.tag }}"
           allowUpdates: true
           artifactErrorsFailBuild: true
           generateReleaseNotes: true
-          draft: '${{ inputs.draft }}'
-          name: 'vostext ${{ inputs.tag }}'
+          draft: "${{ inputs.draft }}"
+          name: "vostext ${{ inputs.tag }}"
           removeArtifacts: true
-          artifacts: '*.zip,*.xpi'
+          artifacts: "*.zip,*.xpi"

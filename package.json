@@ -9,7 +9,7 @@
   "private": false,
   "type": "module",
   "scripts": {
-    "patch": "npm version patch",
+    "patch": "pnpm version patch",
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
