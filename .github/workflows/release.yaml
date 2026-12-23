@@ -23,11 +23,10 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
           node-version: 26.x
-      - name: Install dependencies
-        run: npm install --global web-ext
       # chrome
       - uses: actions/download-artifact@v6
         with:
@@ -43,7 +42,7 @@ jobs:
           path: "./vostext-firefox.unsigned"
       - run: |
           cd ./vostext-firefox.unsigned
-          web-ext sign --channel=unlisted --api-key=${{ secrets.FIREFOX_API_KEY }} --api-secret=${{ secrets.FIREFOX_API_SECRET }}
+          pnpm dlx web-ext sign --channel=unlisted --api-key=${{ secrets.FIREFOX_API_KEY }} --api-secret=${{ secrets.FIREFOX_API_SECRET }}
           find ./web-ext-artifacts -name "*.xpi" -exec mv {} ../vostext-firefox.xpi \;
       # upload release
       - uses: ncipollo/release-action@v1

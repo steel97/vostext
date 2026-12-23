@@ -12,19 +12,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v6
         with:
           node-version: 26.x
-          cache: "npm"
-          cache-dependency-path: package-lock.json
+          cache: "pnpm"
+          cache-dependency-path: pnpm-lock.yaml
       - name: Install dependencies
         run: |
-          npm install
+          pnpm install --frozen-lockfile
       - name: Build
         continue-on-error: true
         run: |
-          npm run build
-          npm run build:firefox
+          pnpm run build
+          pnpm run build:firefox
       - name: Upload extension (chrome)
         uses: actions/upload-artifact@v6
         with:
