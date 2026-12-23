@@ -9,6 +9,10 @@
             <USwitch v-model="fullscreen" label="Полный экран" />
             <USwitch v-model="pip" label="PiP" />
           </div>
+          <div class="flex gap-2 pt-1 justify-between">
+            <USwitch v-model="skipOp" label="Пропускать опенинги" />
+            <USwitch v-model="skipEd" label="Пропускать ендинги" />
+          </div>
           <div class="flex gap-2 justify-between">
             <div class="text-primary text-sm pt-1 hidden">Скорость</div>
             <UTabs v-model="speed" :valueKey="'value'" size="xs" :items="items"></UTabs>
@@ -35,6 +39,9 @@ const secondPlayer = ref(false);
 const pip = ref(false);
 const fullscreen = ref(false);
 const speed = ref(1.0);
+
+const skipOp = ref(false);
+const skipEd = ref(false);
 // end
 
 onMounted(() => {
@@ -44,6 +51,10 @@ onMounted(() => {
   pip.value = localStorage.getItem("vostext.pip") === "true";
   fullscreen.value = localStorage.getItem("vostext.fullscreen") === "true";
   speed.value = parseFloat(localStorage.getItem("vostext.speed") || "1.0");
+
+  skipOp.value = localStorage.getItem("vostext.skipOp") === "true";
+  skipEd.value = localStorage.getItem("vostext.skipEd") === "true";
+
 
   // subscribe on episode buttons
   document.querySelectorAll(".epizode")?.forEach(a => {
@@ -181,6 +192,14 @@ watch(fullscreen, (value) => {
   localStorage.setItem("vostext.fullscreen", value ? "true" : "false");
 });
 
+watch(skipOp, (value) => {
+  localStorage.setItem("vostext.skipOp", value ? "true" : "false");
+});
+
+watch(skipEd, (value) => {
+  localStorage.setItem("vostext.skipEd", value ? "true" : "false");
+});
+
 watch(speed, (value) => {
   localStorage.setItem("vostext.speed", value.toString());
 });
@@ -201,6 +220,14 @@ const getVideoPlayer = () => {
   if (videoPre == null || videoPre == undefined) return null;
   const video = videoPre as HTMLVideoElement;
   return video;
+};
+
+const findSkipBtn = () => {
+  //vt-skip
+  const iframe = document.querySelector("#player2 > iframe") as HTMLIFrameElement | null;
+  const iframeDocument = iframe?.contentWindow?.document;
+  const skipBtn = iframeDocument?.querySelector(".vt-skip");
+  return skipBtn;
 };
 
 const watchPlayerState = async () => {
@@ -225,6 +252,22 @@ const watchPlayerState = async () => {
     } catch {
 
     }
+
+    // skip op/ed
+    try {
+      // check button
+      const skipBtn = findSkipBtn();
+      if (skipBtn?.checkVisibility()) {
+        if (skipOp.value && skipBtn.innerHTML == "Пропустить опенинг"
+          || skipEd.value
+        )
+          // @ts-expect-error types not set
+          skipBtn?.click();
+      }
+    } catch {
+
+    }
+
     await sleep(1000);
   }
 };
